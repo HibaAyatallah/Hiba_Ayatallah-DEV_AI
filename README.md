@@ -2,6 +2,15 @@
 
 ## TP6 et TP7 — Docker et assistant RAG
 
+**Travaux réalisés par Hiba Ayatallah** dans le cadre de ce projet individuel.
+
+| TP | Réalisations |
+| --- | --- |
+| TP6 | Création des images Docker de l’API et de l’interface Streamlit, configuration Docker Compose, contrôle de santé et service MLflow facultatif. |
+| TP7 | Mise en place du RAG local avec Ollama, Granite et ChromaDB, indexation du corpus, validation des citations, abstention et routes `/v1/rag`. |
+
+J’ai également intégré le tableau de bord Streamlit avec les pages Accueil, Sentiment et Assistant RAG.
+
 Le tableau de bord réunit l’analyse de sentiment et l’assistant du cours. Les instructions
 d’installation, les commandes Docker et la préparation d’Ollama sont dans
 [docs/TP6_TP7.md](docs/TP6_TP7.md). Le rapport du RAG se trouve dans

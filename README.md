@@ -1,5 +1,12 @@
 # sentiment-app : projet de Hiba Ayatallah
 
+## TP6 et TP7 — Docker et assistant RAG
+
+Le tableau de bord réunit l’analyse de sentiment et l’assistant du cours. Les instructions
+d’installation, les commandes Docker et la préparation d’Ollama sont dans
+[docs/TP6_TP7.md](docs/TP6_TP7.md). Le rapport du RAG se trouve dans
+[docs/RAPPORT_TP7.md](docs/RAPPORT_TP7.md).
+
 <div align="center">
 
 | **Hiba Ayatallah** |

@@ -12,13 +12,17 @@ from pathlib import Path
 from typing import TypedDict
 
 import joblib
+from dotenv import load_dotenv
+
+load_dotenv()
 
 RACINE = Path(__file__).resolve().parents[1]
 
 
 def chemin_modele() -> Path:
     """SENTIMENT_MODELE si elle est définie, sinon le modèle entraîné dans le dépôt."""
-    return Path(os.environ.get("SENTIMENT_MODELE") or RACINE / "models" / "sentiment.joblib")
+    return Path(os.environ.get("SENTIMENT_MODELE") or os.environ.get("MODEL_PATH")
+                or RACINE / "models" / "sentiment.joblib")
 
 
 MODELE = chemin_modele()

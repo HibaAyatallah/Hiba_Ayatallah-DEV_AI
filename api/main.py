@@ -7,11 +7,15 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.model import Prediction, SentimentClassifier, load_model
+from api.rag_router import router as rag_router
 from api.schemas import HealthResponse, PredictRequest, PredictResponse
+
+load_dotenv()
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("sentiment_api")
@@ -33,6 +37,7 @@ app = FastAPI(
     version="1.1.0",
     lifespan=lifespan,
 )
+app.include_router(rag_router)
 
 # CORS : indispensable pour un frontend web (TP5). En production, lister les domaines autorisés.
 app.add_middleware(

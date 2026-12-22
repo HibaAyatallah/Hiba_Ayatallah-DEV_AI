@@ -41,3 +41,7 @@ htmlcov/
 
 # TP5
 !data/avis_exemple.csv
+!data/corpus/
+!data/corpus/*.md
+!data/rag_questions.json
+data/chroma/

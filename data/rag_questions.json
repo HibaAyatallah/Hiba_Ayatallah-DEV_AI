@@ -1,0 +1,20 @@
+[
+  {"question": "Quelle différence entre image et conteneur ?", "source": "TP6_docker.md"},
+  {"question": "Pourquoi copier les dépendances avant le code ?", "source": "TP6_docker.md"},
+  {"question": "Quelle adresse utiliser dans Compose pour joindre l'API ?", "source": "TP6_docker.md"},
+  {"question": "Comment activer le profil MLflow ?", "source": "TP6_docker.md"},
+  {"question": "Quelle commande télécharge le modèle de langage ?", "source": "TP7_rag.md"},
+  {"question": "Comment reconstruire l'index après un retrait ?", "source": "TP7_rag.md"},
+  {"question": "Comment les citations sont-elles vérifiées ?", "source": "TP7_rag.md"},
+  {"question": "Quand le seuil RAG provoque-t-il une abstention ?", "source": "TP7_rag.md"},
+  {"question": "Quel utilisateur Linux exécute le conteneur ?", "source": "TP6_docker.md"},
+  {"question": "Quel profil lance MLflow ?", "source": "TP6_docker.md"},
+  {"question": "Quelle est la taille maximale des passages ?", "source": "TP7_rag.md"},
+  {"question": "Pourquoi retirer les commentaires HTML ?", "source": "TP7_rag.md"},
+  {"question": "Quelle commande reconstruit le corpus après un retrait ?", "source": "TP7_rag.md"},
+  {"question": "Quelle est la capitale de l'Australie ?", "source": null},
+  {"question": "Comment préparer une omelette ?", "source": null},
+  {"question": "Quel temps fait-il à Tokyo ?", "source": null},
+  {"question": "Qui a gagné le dernier tournoi de tennis ?", "source": null},
+  {"question": "Comment réparer une voiture ?", "source": null}
+]

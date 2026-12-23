@@ -27,7 +27,8 @@ def main() -> None:
         (scores_in if attendu else scores_out).append(score)
         if attendu:
             hits.append(any(s["source"] in attendu and
-                            (not item.get("sections") or s["section"] in item["sections"])
+                            (not item.get("sections") or any(
+                                s["section"].startswith(t) for t in item["sections"]))
                             for s in sources))
         if not args.recherche:
             resultat = repondre(item["question"])

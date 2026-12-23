@@ -3,6 +3,8 @@ import argparse
 import hashlib
 import re
 
+from dotenv import load_dotenv
+
 from rag.chunking import decouper
 from rag.store import client, collection, corpus_dir, encoder
 
@@ -29,6 +31,7 @@ def ingerer(vider: bool = False) -> int:
 
 
 if __name__ == "__main__":
+    load_dotenv()
     parser = argparse.ArgumentParser()
     parser.add_argument("--vider", action="store_true")
     print(f"{ingerer(parser.parse_args().vider)} passages indexés")

@@ -12,16 +12,26 @@ def repondre(question: str, k: int = 4, tp: str | None = None) -> dict:
     seuil = float(os.getenv("RAG_SEUIL", "0.65"))
     appele = bool(sources and sources[0]["score"] >= seuil)
     if appele:
-        answer = generer(question, sources)
+        try:
+            answer = generer(question, sources)
+        except ValueError:
+            answer = RagAnswer(reponse="La réponse du modèle ne respecte pas le schéma.",
+                               hors_corpus=True, confiance=0)
     else:
         answer = RagAnswer(reponse="Les passages disponibles ne permettent pas de répondre.",
                            hors_corpus=True, confiance=0)
+    def normaliser(texte: str) -> str:
+        return " ".join(texte.replace("’", "'").split())
+
     citations = [c for c in answer.citations
                  if c.extrait.strip() and any(
-                     p["source"] == c.source and p["section"] == c.section and c.extrait in p["texte"]
+                     p["source"] == c.source and p["section"] == c.section
+                     and normaliser(c.extrait) in normaliser(p["texte"])
                      for p in sources)]
     rejetees = len(answer.citations) - len(citations)
-    if not citations and not answer.hors_corpus:
+    if answer.hors_corpus:
+        citations = []
+    elif not citations:
         answer = answer.model_copy(update={"hors_corpus": True,
                                           "reponse": "Aucune citation vérifiable ne permet de répondre."})
     answer = answer.model_copy(update={"citations": citations})

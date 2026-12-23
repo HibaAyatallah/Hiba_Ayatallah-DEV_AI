@@ -6,19 +6,27 @@ import shutil
 import sys
 import urllib.request
 
+from dotenv import load_dotenv
+
 
 def main() -> int:
+    load_dotenv()
+    ollama_embeddings = os.getenv("EMB_BACKEND") == "ollama"
     checks = [("Python >= 3.11", sys.version_info >= (3, 11))]
-    for module in ("openai", "dotenv", "pydantic", "sentence_transformers", "chromadb", "torch"):
+    modules = ["openai", "dotenv", "pydantic", "chromadb"]
+    if not ollama_embeddings:
+        modules.extend(["sentence_transformers", "torch"])
+    for module in modules:
         checks.append((module, importlib.util.find_spec(module) is not None))
     try:
         with urllib.request.urlopen("http://localhost:11434/api/tags", timeout=3) as response:
             modeles = [m["name"] for m in json.load(response).get("models", [])]
     except OSError:
         modeles = []
-    checks.extend([("Ollama", bool(modeles)), ("modèle qwen ou repli", any(
-        m.startswith(("qwen2.5:3b", "llama3.2:1b")) for m in modeles)),
-        ("disque disponible (6 Go)", shutil.disk_usage(os.getcwd()).free >= 6 * 1024**3)])
+    modele = os.getenv("LLM_MODEL", "qwen2.5:3b")
+    checks.extend([("Ollama", bool(modeles)), ("modèle configuré", any(
+        m == modele or m == modele + ":latest" for m in modeles)),
+        ("disque disponible (1 Go)", shutil.disk_usage(os.getcwd()).free >= 1024**3)])
     generation = False
     if modeles:
         try:
@@ -35,7 +43,14 @@ def main() -> int:
             pass
     checks.append(("génération JSON locale", generation))
     dimension = False
-    if importlib.util.find_spec("sentence_transformers"):
+    if ollama_embeddings and modeles:
+        try:
+            from rag.store import encoder
+
+            dimension = len(encoder(["test"])[0]) > 0
+        except (OSError, ValueError, KeyError):
+            pass
+    elif importlib.util.find_spec("sentence_transformers"):
         try:
             from sentence_transformers import SentenceTransformer
 
@@ -44,7 +59,7 @@ def main() -> int:
             dimension = modele_emb.encode(["test"]).shape[1] == 384
         except (OSError, ValueError, RuntimeError):
             pass
-    checks.append(("embedding local de dimension 384", dimension))
+    checks.append(("embedding local configuré", dimension))
     for nom, ok in checks:
         print(f"[{'OK' if ok else 'ÉCHEC'}] {nom}")
     print(f"{sum(ok for _, ok in checks)}/{len(checks)} vérifications réussies")

@@ -18,6 +18,23 @@ Le profil tracking ajoute MLflow sur le port 5000. Le modèle est monté en lect
 
 ## TP7
 
+La configuration locale utilise Ollama pour la génération et les embeddings.
+Installer les dépendances légères et disposer de `llama3.2:latest` et
+`bge-m3:latest` dans Ollama.
+
+```powershell
+python -m pip install -r requirements-rag-ollama.txt
+Copy-Item .env.example .env  # seulement si .env est absent
+python verif_tp7.py
+python -m rag.ingest --vider
+python -m rag.eval --recherche
+python -m rag.eval
+```
+
+Pour utiliser Granite avec sentence-transformers à la place, régler
+`EMB_BACKEND=sentence-transformers`, `EMB_MODEL` et installer les dépendances
+complètes ci-dessous. Reconstruire l’index après tout changement de modèle.
+
 ```powershell
 ollama pull qwen2.5:3b
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu

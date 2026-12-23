@@ -112,6 +112,38 @@ docker run --rm -v "${PWD}:/app" -w /app tp8-kfp:latest python pipeline_cluster.
 
 ### Exécutions et captures
 
-Les captures et les durées doivent provenir des exécutions réelles dans
-Kubeflow. Les résultats locaux présentés plus haut ne constituent pas des
-mesures du cluster.
+Les trois lancements ont terminé avec le statut `Succeeded` dans Kubeflow
+le 23 décembre 2026. Les durées ci-dessous sont calculées entre le début
+et la fin du workflow Argo, en UTC.
+
+| Lancement | Identifiant du run | Durée | Résultat |
+| --- | --- | --- | --- |
+| Promotion, seuil 0,80 | `6f20d806-9d92-4d4b-acc8-5debfd610a48` | 253 s | Champion promu, F1 = 0,8445 |
+| Refus, seuil 0,85 | `7fa7a492-90f3-43e1-9a4a-ee8c83ce9942` | 191 s | Refus signalé, F1 = 0,8445 |
+| Répétition avec cache | `7a56b8da-fa32-4e73-964e-a9d527dd6777` | 171 s | Exécuteurs réutilisés |
+
+Pour la promotion, le workflow commence à 13:52:32 et finit à 13:56:45.
+Les quatre pods d’entraînement démarrent à 13:54:23 et terminent entre
+13:54:45 et 13:54:48. Leurs périodes d’exécution se chevauchent.
+Lors de la répétition, les sept exécuteurs sont ignorés avec la condition
+`true != true`, après réutilisation des résultats. Les pilotes et les échanges
+avec le cluster prennent encore du temps.
+
+Une nouvelle mesure locale dans Docker a donné 11,02 s pour le pipeline
+(15,92 s avec le démarrage et l’arrêt du conteneur). Les 253 s du cluster
+incluent notamment l’ordonnancement des pods et le transfert des artefacts.
+La mesure locale varie selon la machine.
+
+#### Promotion
+
+![Graphe de la promotion dans Kubeflow](images/tp8-promotion-graphe.png)
+
+![Paramètres de la tâche promouvoir](images/tp8-promotion-detail.png)
+
+#### Refus
+
+![Graphe du refus dans Kubeflow](images/tp8-refus-graphe.png)
+
+![Paramètres de la tâche signaler-refus](images/tp8-refus-detail.png)
+
+Le journal de la tâche de refus affiche `Refus : F1 = 0.8445, sous le seuil 0.85`.

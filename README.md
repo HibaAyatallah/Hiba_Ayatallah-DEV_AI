@@ -1,5 +1,11 @@
 # sentiment-app : projet de Hiba Ayatallah
 
+## TP8 — Pipeline Kubeflow
+
+Hiba Ayatallah a réalisé le pipeline de préparation, d’entraînement,
+de sélection et de promotion conditionnelle. Le rapport et les commandes
+de reproduction figurent dans [docs/RAPPORT_TP8.md](docs/RAPPORT_TP8.md).
+
 ## TP6 et TP7 — Docker et assistant RAG
 
 **Travaux réalisés par Hiba Ayatallah** dans le cadre de ce projet individuel.

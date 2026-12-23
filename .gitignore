@@ -45,3 +45,10 @@ htmlcov/
 !data/corpus/*.md
 !data/rag_questions.json
 data/chroma/
+
+# Exécutions locales du TP8
+.tp8-deps/
+tp8/local_outputs/
+tp8/journal.txt
+tp8/pipeline.yaml
+tp8/.venv/

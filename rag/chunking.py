@@ -16,15 +16,20 @@ def decouper(texte: str) -> list[tuple[str, str]]:
     section = "Introduction"
     blocs = []
     mots: list[str] = []
+    dans_code = False
 
     def ajouter() -> None:
-        for i in range(0, len(mots), MOTS_MAX - CHEVAUCHEMENT):
-            blocs.append((section, " ".join(mots[i:i + MOTS_MAX])))
-            if i + MOTS_MAX >= len(mots):
+        limite = max(1, MOTS_MAX - len(section.split()))
+        pas = max(1, limite - CHEVAUCHEMENT)
+        for i in range(0, len(mots), pas):
+            blocs.append((section, f"{section}\n" + " ".join(mots[i:i + limite])))
+            if i + limite >= len(mots):
                 break
 
     for ligne in nettoyer(texte).splitlines():
-        titre = re.match(r"^#{1,3}\s+(.+)", ligne)
+        if ligne.strip().startswith("```"):
+            dans_code = not dans_code
+        titre = None if dans_code else re.match(r"^#{1,3}\s+(.+)", ligne)
         if titre:
             ajouter()
             section = titre.group(1).strip()

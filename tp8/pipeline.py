@@ -13,8 +13,9 @@ def preparer(source: str, train: dsl.Output[dsl.Dataset], test: dsl.Output[dsl.D
     import pandas as pd
     from sklearn.model_selection import train_test_split
 
-    df = pd.read_csv(io.StringIO(source))
-    df = df[["review", "label"]].dropna()
+    df = pd.read_csv(io.StringIO(source))[["text", "label"]].dropna()
+    df["text"] = df["text"].str.split().str.join(" ")
+    df = df[df["text"] != ""].drop_duplicates(subset=["text"])
     train_df, test_df = train_test_split(
         df, test_size=0.25, random_state=42, stratify=df["label"]
     )
@@ -30,7 +31,9 @@ def entrainer(
     test: dsl.Input[dsl.Dataset],
     ngram_max: int,
     modele: dsl.Output[dsl.Model],
+    metriques: dsl.Output[dsl.Metrics],
 ) -> float:
+    import json
     import os
     import joblib
     import pandas as pd
@@ -41,13 +44,16 @@ def entrainer(
 
     tr, te = pd.read_csv(train.path), pd.read_csv(test.path)
     model = make_pipeline(
-        TfidfVectorizer(ngram_range=(1, ngram_max)),
-        LogisticRegression(C=10, max_iter=1000, random_state=42),
+        TfidfVectorizer(ngram_range=(1, ngram_max), min_df=2),
+        LogisticRegression(max_iter=1000, random_state=42),
     )
-    model.fit(tr.review, tr.label)
-    score = float(f1_score(te.label, model.predict(te.review), average="macro"))
+    model.fit(tr.text, tr.label)
+    score = float(f1_score(te.label, model.predict(te.text), average="macro"))
     os.makedirs(os.path.dirname(modele.path), exist_ok=True)
     joblib.dump(model, modele.path)
+    metriques.log_metric("f1_macro", score)
+    with open(metriques.path, "w", encoding="utf-8") as fichier:
+        json.dump({"f1_macro": score}, fichier)
     print(f"ngram_max = {ngram_max} : F1 macro = {score:.4f}")
     return score
 

@@ -1,5 +1,6 @@
 """Exécute les composants du pipeline localement avec KFP."""
 import argparse
+import os
 from pathlib import Path
 import time
 
@@ -18,7 +19,8 @@ def main():
         parser.error("Le seuil doit être compris entre 0 et 1.")
     dossier = Path(__file__).resolve().parent / "local_outputs"
     local.init(runner=local.SubprocessRunner(use_venv=False),
-               pipeline_root=str(dossier), enable_caching=args.cache)
+               pipeline_root=str(dossier), enable_caching=args.cache,
+               cache_root=os.getenv("TP8_CACHE_DIR", str(dossier / ".kfp_cache")))
     debut = time.perf_counter()
     pipeline_sentiment(source=args.source.read_text(encoding="utf-8"), seuil=args.seuil)
     print(f"Durée : {time.perf_counter() - debut:.2f} s")

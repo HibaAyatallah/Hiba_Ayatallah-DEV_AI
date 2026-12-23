@@ -14,9 +14,9 @@ def ingerer(vider: bool = False) -> int:
     total = 0
     for fichier in sorted(corpus_dir().glob("*.md")):
         blocs = decouper(fichier.read_text(encoding="utf-8-sig"))
+        col.delete(where={"source": fichier.name})
         if not blocs:
             continue
-        col.delete(where={"source": fichier.name})
         tp = re.search(r"TP\d+", fichier.name.upper())
         ids = [hashlib.sha256(f"{fichier.name}:{i}".encode()).hexdigest() for i in range(len(blocs))]
         textes = [texte for _, texte in blocs]

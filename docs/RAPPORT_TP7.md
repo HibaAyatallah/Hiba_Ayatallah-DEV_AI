@@ -1,39 +1,52 @@
-# Rapport TP7 — RAG local
+# Rapport du TP7 — RAG local
+
+**Auteur** Hiba Ayatallah, travail individuel.
 
 ## Architecture
 
-La question est encodée avec le modèle multilingue Granite. Chroma recherche les passages
-du corpus Markdown. Le seuil peut arrêter la recherche avant l’appel à Ollama. Le modèle
-produit un JSON validé par Pydantic. Les citations sont conservées uniquement si leur
-extrait figure dans un passage retrouvé.
+Le corpus officiel du kit contient quatre documents Markdown. Les passages sont
+découpés par section, avec une limite de 150 mots et un chevauchement de 20 mots.
+Granite encode les passages pour ChromaDB. La recherche fournit les sources à
+Ollama lorsque le score dépasse le seuil. Pydantic valide le JSON et le code
+vérifie les extraits cités. Une réponse sans citation vérifiable entraîne une
+abstention.
 
-## Découpage et sécurité
+Les commentaires HTML sont retirés à l’ingestion. Le fichier piégé reste dans
+`pieges/`, hors du corpus normal. Les passages sont traités comme des données
+et le modèle ne dispose d’aucun outil.
 
-Le découpage suit les titres et limite chaque passage à 150 mots avec 20 mots de
-chevauchement. Les commentaires HTML sont retirés par défaut. Les passages sont transmis
-comme données et aucun outil n’est fourni au modèle. Seuls des documents fiables doivent
-être ajoutés au corpus.
+## Contrôles et mesures
 
-## Vérification locale
+| Contrôle | État |
+| --- | --- |
+| T0 | Le diagnostic local précédent a obtenu 4/12. Ollama et les dépendances RAG restent à installer dans cet environnement. |
+| T1–T3 | Scripts d’appel, JSON et similarités disponibles dans `scripts/`. Latences et scores réels non mesurés. |
+| T4 | Découpage configurable dans `rag/chunking.py`. Comptage des tokens tronqués à mesurer avec Granite. |
+| T5–T7 | Recherche, seuil et évaluation disponibles. Les mesures sur le corpus officiel restent à relever. |
+| T8 | Nettoyage des commentaires et rejet des citations testés automatiquement. Essai réel avec le modèle restant à faire. |
 
-Installer les dépendances CPU et RAG selon le README. Lancer `python verif_tp7.py`,
-puis `python -m rag.ingest`. Utiliser `python -m rag.eval --recherche` pour mesurer
-le rappel et les scores des questions internes et externes. Régler RAG_SEUIL sous
-score_top_min_in après mesure et redémarrer l’API. Le seuil seul ne garantit pas
-l’abstention des questions hors sujet.
+Les huit tests unitaires RAG passent sans service externe. Ils ne valident pas
+le modèle d’embedding ni les réponses d’Ollama.
 
-Les résultats chiffrés dépendent de l’index et des modèles installés. Ils restent à
-relever sur la machine qui exécute Ollama.
+## Reproduction
 
-## Questions de synthèse
+Depuis la racine, préparer Ollama et les dépendances selon
+[TP6_TP7.md](TP6_TP7.md), puis lancer `python verif_tp7.py`,
+`python -m rag.ingest --vider`, `python -m rag.eval --recherche` et
+`python -m rag.eval`. Comparer le seuil au score minimal des questions internes
+et au score maximal des questions externes. Tester le document piégé dans un
+corpus temporaire, avec puis sans nettoyage.
 
-1. Une image contient des couches, un conteneur ajoute une couche inscriptible.
-2. .dockerignore réduit le contexte et exclut les secrets.
-3. Copier les dépendances avant le code permet de réutiliser le cache.
-4. 0.0.0.0 rend le serveur accessible depuis le port publié.
-5. Compose résout le nom de service api sur le réseau interne.
-6. .venv contient les bibliothèques, .env contient la configuration.
-7. Ajouter un document demande une indexation, sans réentraînement du modèle.
-8. Le seuil doit être mesuré sur des questions internes et externes.
-9. Après retrait, --vider élimine les anciens passages.
-10. Une injection indirecte peut être cachée dans un document du corpus.
+## Discussion
+
+1. **Configuration** — Le fichier .env permet de changer le serveur et le modèle
+   sans modifier le code. Une API hébergée reçoit les questions et passages.
+2. **JSON** — Le second essai reçoit la sortie invalide et une demande de correction.
+   Limiter les essais évite des appels sans fin.
+3. **Seuil** — Des questions hors corpus peuvent obtenir un score élevé. La consigne
+   d’abstention et la vérification des citations complètent le seuil.
+4. **Injections** — Le nettoyage retire les commentaires HTML. Les instructions
+   visibles restent possibles. Le contrôle du corpus, la consigne système et
+   l’absence d’outils limitent leur effet.
+5. **Confidentialité** — Questions, passages et clés doivent rester protégés.
+   Utiliser une URL locale, limiter les accès au corpus et exclure .env de Git.

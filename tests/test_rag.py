@@ -6,7 +6,13 @@ def test_sections_et_taille():
     blocs = decouper("# Titre\n" + "mot " * 300 + "\n## Suite\nfin")
     assert blocs[0][0] == "Titre"
     assert all(len(texte.split()) <= 150 for _, texte in blocs)
-    assert blocs[-1] == ("Suite", "fin")
+    assert blocs[-1] == ("Suite", "Suite\nfin")
+
+
+def test_titres_dans_bloc_code():
+    blocs = decouper("# Section\n```bash\n# commentaire\n```\nfin")
+    assert len(blocs) == 1
+    assert blocs[0][0] == "Section"
 
 
 def test_commentaire_retire(monkeypatch):

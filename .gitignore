@@ -44,6 +44,8 @@ htmlcov/
 !data/corpus/
 !data/corpus/*.md
 !data/rag_questions.json
+!data/eval/
+!data/eval/questions.jsonl
 data/chroma/
 
 # Exécutions locales du TP8

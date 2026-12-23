@@ -1,0 +1,2 @@
+FROM tp8-kfp:latest
+COPY demo_reviews.csv /donnees/demo_reviews.csv

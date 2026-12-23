@@ -79,3 +79,39 @@ Depuis `tp8/`, lancer `docker build -t tp8-kfp .`, puis
 `docker run --rm -v "${PWD}:/app" -w /app tp8-kfp python lancer.py 0.80`.
 Ajouter `--cache` pour activer le cache. Compiler avec la même commande
 en remplaçant la fin par `python pipeline.py`.
+
+
+## Interface Kubeflow
+
+### T7 — Préparation du cluster
+
+`tp8/Dockerfile.cluster` embarque le CSV dans l’image `tp8-kfp:cluster`.
+`tp8/pipeline_cluster.py` lit ce fichier depuis `/donnees/demo_reviews.csv`.
+La compilation génère cinq références à cette image dans
+`pipeline_cluster.yaml`, fichier généré et ignoré par Git.
+
+Depuis `tp8`, reconstruire et compiler avec PowerShell.
+
+~~~powershell
+docker build -f Dockerfile.cluster -t tp8-kfp:cluster data
+docker run --rm -v "${PWD}:/app" -w /app tp8-kfp:latest python pipeline_cluster.py
+~~~
+
+### Questions
+
+1. Le T1 local exécute les composants dans le moteur local. Sur le cluster,
+   chaque tâche démarre dans un pod et les échanges d’artefacts ajoutent du temps.
+   Les durées mesurées sur le cluster restent à renseigner après exécution.
+2. Le bloc `ParallelFor` autorise des essais simultanés. Les horaires de début
+   et de fin des tâches dans le graphe permettent de vérifier leur chevauchement.
+3. Les pods ne voient pas les fichiers du poste. Le CSV est embarqué dans
+   l’image pour ce petit jeu. Pour 10 Go, je choisirais un stockage objet
+   accessible aux pods, avec une référence versionnée et des droits limités.
+4. Kubeflow montre les dépendances, les pods, les journaux et le cache.
+   MLflow permet de comparer les paramètres, métriques et modèles des essais.
+
+### Exécutions et captures
+
+Les captures et les durées doivent provenir des exécutions réelles dans
+Kubeflow. Les résultats locaux présentés plus haut ne constituent pas des
+mesures du cluster.

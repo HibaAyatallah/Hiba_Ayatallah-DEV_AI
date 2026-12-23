@@ -59,16 +59,16 @@ with corpus:
     fichiers = sorted(dossier.glob("*.md"))
     st.write([p.name for p in fichiers])
     ajout = st.file_uploader("Document Markdown", type=["md"])
-    if st.button("Ajouter et indexer", disabled=ajout is None):
+    if st.button("Ajouter et indexer", disabled=ajout is None) and ajout is not None:
         nom = Path(ajout.name).name
         cible = dossier / nom
         if cible.exists():
             st.error("Ce document existe déjà.")
         else:
             cible.write_text(ajout.getvalue().decode("utf-8-sig"), encoding="utf-8")
-            resultat = subprocess.run([sys.executable, "-m", "rag.ingest"], cwd=RACINE,
+            indexation = subprocess.run([sys.executable, "-m", "rag.ingest"], cwd=RACINE,
                                       capture_output=True, text=True, timeout=600, check=False)
-            if resultat.returncode:
+            if indexation.returncode:
                 cible.unlink()
                 st.error("Indexation échouée. Vérifiez les dépendances RAG.")
             else:
@@ -78,9 +78,9 @@ with corpus:
         confirmer = st.checkbox("Confirmer le retrait du document")
         if st.button("Retirer et reconstruire", disabled=not confirmer):
             (dossier / choisi).unlink()
-            resultat = subprocess.run([sys.executable, "-m", "rag.ingest", "--vider"], cwd=RACINE,
+            reconstruction = subprocess.run([sys.executable, "-m", "rag.ingest", "--vider"], cwd=RACINE,
                                       capture_output=True, text=True, timeout=600, check=False)
-            if resultat.returncode:
+            if reconstruction.returncode:
                 st.error("Reconstruction échouée. Relancez python -m rag.ingest --vider.")
             else:
                 st.success("Document retiré. Redémarrez l’API.")

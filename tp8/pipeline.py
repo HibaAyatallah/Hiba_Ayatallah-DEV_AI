@@ -10,6 +10,7 @@ IMAGE = "tp8-kfp:latest"
 def preparer(source: str, train: dsl.Output[dsl.Dataset], test: dsl.Output[dsl.Dataset]):
     import io
     import os
+
     import pandas as pd
     from sklearn.model_selection import train_test_split
 
@@ -35,6 +36,7 @@ def entrainer(
 ) -> float:
     import json
     import os
+
     import joblib
     import pandas as pd
     from sklearn.feature_extraction.text import TfidfVectorizer

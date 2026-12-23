@@ -1,8 +1,8 @@
 """Exécute les composants du pipeline localement avec KFP."""
 import argparse
 import os
-from pathlib import Path
 import time
+from pathlib import Path
 
 from kfp import local
 from pipeline import pipeline_sentiment
